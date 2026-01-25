@@ -14,10 +14,13 @@ export type WorkerMessage =
   | { type: "INIT" }
   | { type: "RUN"; script: string; params: Record<string, unknown> };
 
+// Type alias for STL string data to provide more context than just 'string'
+export type STLString = string;
+
 // Define the shape of messages we receive FROM the worker
 export type WorkerResponse =
   | { type: "READY" }
-  | { type: "SUCCESS"; mesh: string } // STL string data
+  | { type: "SUCCESS"; mesh: STLString }
   | { type: "ERROR"; error: string };
 
 // Pyodide instance - typed as PyodideInterface | null
