@@ -45,9 +45,20 @@ export function useVibeService(): VibeServiceResult {
   // Cache the client to avoid recreating on each call
   const clientRef = useRef<{ client: GoogleGenerativeAI; apiKey: string } | null>(null);
 
+  // Empty deps array is intentional - we don't want to recreate generate when state setters change
+  // as that would cause unnecessary re-renders in consuming components
   const generate = useCallback(async (prompt: string, apiKey: string, modelName: string) => {
+    // Input validation
     if (!apiKey) {
       setError('API key is required');
+      return;
+    }
+    if (!prompt.trim()) {
+      setError('Prompt cannot be empty');
+      return;
+    }
+    if (prompt.length > 10000) {
+      setError('Prompt is too long (max 10,000 characters)');
       return;
     }
 
@@ -80,7 +91,7 @@ export function useVibeService(): VibeServiceResult {
     } finally {
       setIsGenerating(false);
     }
-  }, []);
+  }, []); // See comment above - intentionally empty
 
   return { code, isGenerating, error, generate };
 }

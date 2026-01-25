@@ -1,18 +1,27 @@
+/**
+ * CAD Worker - Runs Pyodide with build123d for 3D model generation
+ * 
+ * NOTE: `any` types are used in this file because:
+ * 1. Pyodide's TypeScript types are incomplete for dynamic Python interop
+ * 2. The mesh data is a raw STL string that Three.js parses
+ * 3. Python execution results are inherently untyped at the TS boundary
+ */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { loadPyodide } from "pyodide";
+import { loadPyodide, type PyodideInterface } from "pyodide";
 
 // Define the shape of messages we send TO the worker
 export type WorkerMessage =
   | { type: "INIT" }
-  | { type: "RUN"; script: string; params: Record<string, any> };
+  | { type: "RUN"; script: string; params: Record<string, unknown> };
 
 // Define the shape of messages we receive FROM the worker
 export type WorkerResponse =
   | { type: "READY" }
-  | { type: "SUCCESS"; mesh: any } // We'll refine 'mesh' type later
+  | { type: "SUCCESS"; mesh: string } // STL string data
   | { type: "ERROR"; error: string };
 
-let pyodide: any = null;
+// Pyodide instance - typed as PyodideInterface | null
+let pyodide: PyodideInterface | null = null;
 
 async function initPyodide() {
   try {
@@ -66,44 +75,52 @@ self.onmessage = async (event: MessageEvent<WorkerMessage>) => {
       await pyodide.runPythonAsync(script);
 
       // Extract the result (expecting 'part' variable)
-      const stl = await pyodide.runPythonAsync(`
+      // Use structured result format for better error detection
+      const result = await pyodide.runPythonAsync(`
 import tempfile
 import os
+import json
 
-# Helper to find a shape to export
-to_export = None
-if 'part' in globals():
-    to_export = part
-elif 'result' in globals():
-    to_export = result
-
-output_stl = ""
-if to_export:
+def export_cad_result():
+    """Export CAD result with structured error handling."""
+    # Find the shape to export
+    to_export = None
+    if 'part' in globals():
+        to_export = globals()['part']
+    elif 'result' in globals():
+        to_export = globals()['result']
+    
+    if to_export is None:
+        return json.dumps({"success": False, "error": "No 'part' or 'result' variable found in script"})
+    
     try:
-        # Check if export_stl exists (it should in build123d)
         from build123d import export_stl
         
-        # Use a temporary file since stringIO might not be supported by the C++ binding directly
-        # or it might be safer to use FS
         with tempfile.NamedTemporaryFile(suffix=".stl", delete=False) as tmp:
             export_stl(to_export, tmp.name)
             tmp.close()
             with open(tmp.name, 'r') as f:
-                output_stl = f.read()
+                stl_data = f.read()
             os.unlink(tmp.name)
+        
+        return json.dumps({"success": True, "stl": stl_data})
     except Exception as e:
-        output_stl = f"Error exporting STL: {str(e)}"
+        return json.dumps({"success": False, "error": f"Export failed: {str(e)}"})
 
-output_stl
+export_cad_result()
 `);
 
-      if (stl && !stl.startsWith("Error")) {
-        self.postMessage({ type: "SUCCESS", mesh: stl }); // 'mesh' is now the STL string
-      } else {
-        self.postMessage({
-          type: "ERROR",
-          error: stl || "No 'part' or 'result' variable found in script.",
-        });
+      // Parse structured result
+      try {
+        const parsed = JSON.parse(result);
+        if (parsed.success) {
+          self.postMessage({ type: "SUCCESS", mesh: parsed.stl });
+        } else {
+          self.postMessage({ type: "ERROR", error: parsed.error });
+        }
+      } catch {
+        // Fallback for unexpected result format
+        self.postMessage({ type: "ERROR", error: "Unexpected result format from CAD engine" });
       }
     } catch (error: any) {
       self.postMessage({ type: "ERROR", error: error.message });
