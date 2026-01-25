@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { WorkerMessage, WorkerResponse } from '../workers/cad.worker';
+import type { STLString, WorkerMessage, WorkerResponse } from '../workers/cad.worker';
 
 export function useCadEngine() {
   const workerRef = useRef<Worker | null>(null);
   const [status, setStatus] = useState<string>('Initializing...');
   const [error, setError] = useState<string | null>(null);
-  const [mesh, setMesh] = useState<string | null>(null);
+  const [mesh, setMesh] = useState<STLString | null>(null);
 
   useEffect(() => {
     // Create the worker
