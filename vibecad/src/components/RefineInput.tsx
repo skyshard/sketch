@@ -1,43 +1,43 @@
-import { useState, type FormEvent } from 'react';
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { Wand2 } from "lucide-react"
+import { useState } from "react"
 
 interface RefineInputProps {
   onRefine: (feedback: string) => void;
-  disabled: boolean;
-  hasCode: boolean;
+  disabled?: boolean;
+  hasCode?: boolean;
 }
 
-export function RefineInput({ onRefine, disabled, hasCode }: RefineInputProps) {
-  const [feedback, setFeedback] = useState('');
+export function RefineInput({ onRefine, disabled }: RefineInputProps) {
+    const [value, setValue] = useState("");
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (feedback.trim() && !disabled && hasCode) {
-      onRefine(feedback.trim());
-      setFeedback('');
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (value.trim()) {
+            onRefine(value);
+            setValue("");
+        }
     }
-  };
-
-  if (!hasCode) {
-    return null;
-  }
 
   return (
     <form onSubmit={handleSubmit} className="flex gap-2">
-      <input
-        type="text"
-        value={feedback}
-        onChange={(e) => setFeedback(e.target.value)}
-        placeholder="Make it taller, add a handle..."
+      <Input
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder="Refine logic (e.g. 'make it taller')..."
+        className="h-8 text-xs bg-background/50"
         disabled={disabled}
-        className="flex-1 px-3 py-2 bg-black/40 border border-white/10 rounded-lg text-xs text-white placeholder-gray-500 focus:outline-none focus:border-purple-500/50 disabled:opacity-50"
       />
-      <button
-        type="submit"
-        disabled={!feedback.trim() || disabled}
-        className="px-3 py-2 bg-purple-600/80 hover:bg-purple-500/80 disabled:bg-gray-600/50 text-white text-xs font-medium rounded-lg transition-colors disabled:cursor-not-allowed"
+      <Button 
+        type="submit" 
+        size="icon" 
+        variant="secondary"
+        className="h-8 w-8 shrink-0"
+        disabled={disabled || !value.trim()}
       >
-        Refine
-      </button>
+        <Wand2 className="h-3.5 w-3.5" />
+      </Button>
     </form>
   );
 }
