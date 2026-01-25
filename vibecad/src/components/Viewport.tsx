@@ -4,13 +4,14 @@ import { OrbitControls, Stage } from '@react-three/drei';
 import { STLLoader } from 'three-stdlib';
 import { useMemo } from 'react';
 
+const loader = new STLLoader();
+
 interface ViewportProps {
   mesh: string | null;
 }
 
 function Model({ stlString }: { stlString: string }) {
   const geometry = useMemo(() => {
-    const loader = new STLLoader();
     const geom = loader.parse(stlString);
     geom.center();
     geom.computeVertexNormals();
