@@ -28,7 +28,7 @@ interface VibeServiceResult {
   code: string | null;
   isGenerating: boolean;
   error: string | null;
-  generate: (prompt: string, apiKey: string) => Promise<void>;
+  generate: (prompt: string, apiKey: string, modelName: string) => Promise<void>;
 }
 
 export function useVibeService(): VibeServiceResult {
@@ -39,7 +39,7 @@ export function useVibeService(): VibeServiceResult {
   // Cache the client to avoid recreating on each call
   const clientRef = useRef<{ client: GoogleGenerativeAI; apiKey: string } | null>(null);
 
-  const generate = useCallback(async (prompt: string, apiKey: string) => {
+  const generate = useCallback(async (prompt: string, apiKey: string, modelName: string) => {
     if (!apiKey) {
       setError('API key is required');
       return;
@@ -54,7 +54,7 @@ export function useVibeService(): VibeServiceResult {
       if (!clientRef.current || clientRef.current.apiKey !== apiKey) {
         clientRef.current = { client: new GoogleGenerativeAI(apiKey), apiKey };
       }
-      const model = clientRef.current.client.getGenerativeModel({ model: 'gemini-2.0-flash' });
+      const model = clientRef.current.client.getGenerativeModel({ model: modelName });
 
       const result = await model.generateContent([
         { text: SYSTEM_PROMPT },
