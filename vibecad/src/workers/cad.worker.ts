@@ -46,6 +46,16 @@ async function initPyodide() {
     // Note: We might need specific version pinning eventually, but let's try latest.
     await micropip.install(["build123d", "sqlite3"]);
 
+    // 🔒 SECURITY: Disable network access to prevent data exfiltration
+    // This sandbox enhancement ensures generated code cannot send data to external servers
+    // @ts-ignore
+    self.fetch = () => Promise.reject(new Error("Network access disabled for security"));
+    // @ts-ignore
+    self.XMLHttpRequest = class {
+      open() { throw new Error("Network access disabled for security"); }
+      send() { throw new Error("Network access disabled for security"); }
+    };
+
     console.log("CAD Kernel Ready");
 
     self.postMessage({ type: "READY" });
