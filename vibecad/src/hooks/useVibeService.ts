@@ -9,9 +9,15 @@ RULES:
 2. Import everything: from build123d import *
 3. The final shape MUST be assigned to a variable called \`part\`.
 4. Use millimeters as units.
-5. Use align=(Align.CENTER, Align.CENTER, Align.MIN) style for positioning.
-6. Keep code simple and readable.
-7. Do NOT import from exporters or use show_object().
+5. Keep code simple and readable.
+6. Do NOT import from exporters or use show_object().
+
+CRITICAL API NOTES:
+- Box takes POSITIONAL arguments: Box(length, width, height) - NOT keyword arguments like width= or depth=
+- Cylinder takes: Cylinder(radius, height) or Cylinder(radius, height, arc_size)
+- Torus takes: Torus(major_radius, minor_radius)
+- Use .move(Pos(x, y, z)) or Pos(x, y, z) * shape for positioning
+- Do NOT use .locate() - use .move() or multiplication with Pos/Rot instead
 
 OUTPUT FORMAT:
 Return ONLY valid Python code. No markdown, no explanations, no code fences.
@@ -20,8 +26,8 @@ EXAMPLE:
 from build123d import *
 
 # A simple box with rounded edges
-part = Box(50, 30, 20)
-part = fillet(part.edges(), 3)
+box = Box(50, 30, 20)
+part = fillet(box.edges(), 3)
 `;
 
 interface VibeServiceResult {
