@@ -30,7 +30,6 @@ function App() {
     return createGeminiFetch(apiKey, selectedModel, handleCodeGenerated);
   }, [apiKey, selectedModel, handleCodeGenerated]);
 
-  // @ts-ignore - Ignoring strict types for useChat result to allow rapid iteration
   const { 
     messages, 
     isLoading, 
@@ -38,7 +37,7 @@ function App() {
     append, 
     setMessages
   } = useChat({
-    // @ts-ignore - Custom fetch injection not strictly typed in this version
+    // @ts-expect-error - Custom fetch injection not strictly typed in this version
     fetch: customFetch,
     onError: (err) => {
       console.error("Chat error:", err);

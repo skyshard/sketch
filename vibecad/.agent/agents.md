@@ -5,40 +5,59 @@
 ## 🧠 Memory & Context
 
 - **Project**: Parametric CAD tool using `build123d` (Python) + Pyodide (WASM) + React 19.
-- **State**: Migrating to Vercel AI SDK (`@ai-sdk/react`) for agent loop.
+- **State**: Stable on Vercel AI SDK (`@ai-sdk/react`) + Shadcn UI.
 - **Constraint**: Client-side only. No backend. User provides Gemini API key.
 
 ## 🏗️ Architecture
 
-- **Frontend**: React 19, Vite, Tailwind v4
-- **AI**: Vercel AI SDK (`useChat` with custom client-side fetch provider)
-- **CAD**: Web Worker running Pyodide `v0.29.2` + `build123d`
-- **Styling**: "Vibe"-first (Dark mode, glassmorphism, `bg-[#0a0a0a]`)
+| Layer     | Technology                                                        |
+| --------- | ----------------------------------------------------------------- |
+| **UI**    | Shadcn UI (Button, Input, Card, Select, ScrollArea) + Tailwind v4 |
+| **AI**    | Vercel AI SDK `useChat` with custom `fetch` adapter for Gemini    |
+| **CAD**   | Web Worker running Pyodide `v0.29.2` + `build123d`                |
+| **Theme** | CSS Variables in `index.css` (OKLCH dark palette)                 |
+
+### Key Files
+
+| File                        | Purpose                                              |
+| --------------------------- | ---------------------------------------------------- |
+| `src/lib/gemini-adapter.ts` | System prompt + Gemini client-side streaming adapter |
+| `src/components/ui/*`       | Shadcn primitives (do not modify directly)           |
+| `src/components/*.tsx`      | App-specific components using Shadcn                 |
+| `src/workers/cad.worker.ts` | Pyodide + build123d execution                        |
 
 ## 📏 Standards
 
-1. **Type Safety**: No `any` without explicit justification (e.g. Pyodide boundary).
-2. **Generative Loop**:
-   - System prompt must enforce `Box(l,w,h)` positional args.
-   - Errors from CAD worker must be fed back to user/AI context.
-   - **User triggers retries** (save quota).
-3. **Docs**: Maintain this file as the single source of truth for agents.
+1. **Type Safety**: Minimize `any`. Document justification when unavoidable (e.g., AI SDK type mismatches).
+2. **Components**: Use Shadcn UI components. Custom styling via `className` props or CSS variables.
+3. **Generative Loop**:
+   - System prompt enforces `Box(l,w,h)` positional args (see `gemini-adapter.ts`).
+   - CAD errors are displayed in UI with user-triggered retry.
+4. **Imports**: Use `@/` alias for `src/` (configured in `tsconfig.json` + `vite.config.ts`).
 
 ## 🧪 Testing
 
 - **Framework**: Vitest + React Testing Library.
-- **Requirement**: New components **MUST** have a corresponding `.test.tsx` file.
-- **Integration**: Verify key flows (Chat -> Render) manually or via E2E if configured.
-- **Run**: `npm test` before submitting changes.
+- **Run**: `npm test` before committing.
+- **Coverage**: Component tests should verify render and key interactions.
 
-## 🗓️ Task Status (Active)
+## 🗓️ Recent Changes
 
-- [x] Fix TypeScript errors in `useVibeChatSDK` and `App.tsx`
-- [x] Ensure `useChat` works without `api` endpoint (custom `fetch`)
-- [x] Verify ChatHistory renders Vercel SDK messages correctly
-- [ ] Add more unit tests for hooks
+- [x] Migrated UI to Shadcn (Button, Card, Select, ScrollArea, etc.)
+- [x] System prompt moved from wrapper hook to `src/lib/gemini-adapter.ts`
+- [x] Simplified `App.tsx` layout using semantic Shadcn components
+- [x] `index.css` now uses OKLCH-based CSS variables for theming
+- [ ] Add tests for refactored components (PromptInput, ModelSelector, etc.)
 
-## 📚 References
+## 📚 Quick Reference
 
-- **System Prompt**: `src/hooks/useVibeChatSDK.ts` (needs moving to `src/prompts/`)
-- **Worker**: `src/workers/cad.worker.ts`
+```bash
+# Run dev server
+npm run dev
+
+# Run tests
+npm test
+
+# Build for production
+npm run build
+```

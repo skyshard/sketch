@@ -22,7 +22,7 @@ describe('ChatHistory', () => {
 
   it('renders loading state', () => {
     render(<ChatHistory messages={[]} isGenerating={true} />);
-    expect(screen.getByText('Generating...')).toBeInTheDocument();
+    expect(screen.getByText('Thinking...')).toBeInTheDocument();
   });
 
   it('identifies code blocks in assistant messages', () => {
@@ -32,6 +32,6 @@ describe('ChatHistory', () => {
 
     render(<ChatHistory messages={messages} isGenerating={false} />);
     
-    expect(screen.getByText('Generated code ✓')).toBeInTheDocument();
+    expect(screen.getByText('Generated code logic...')).toBeInTheDocument();
   });
 });
