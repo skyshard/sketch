@@ -10,23 +10,49 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { useCadEngine } from './hooks/useCadEngine';
 import { useChat } from '@ai-sdk/react';
 import { createGeminiFetch } from './lib/gemini-adapter';
+import { Loader2 } from 'lucide-react';
+
+const STORAGE_KEY_API = 'vibecad_api_key';
 
 function App() {
   const { status, error: cadError, mesh, runScript } = useCadEngine();
-  const [apiKey, setApiKey] = useState('');
+  
+  // Load API key from localStorage on mount
+  const [apiKey, setApiKey] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem(STORAGE_KEY_API) || '';
+    }
+    return '';
+  });
+  
   const [selectedModel, setSelectedModel] = useState('gemini-2.5-flash');
   const [currentCode, setCurrentCode] = useState<string | null>(null);
+
+  // Save API key to localStorage when it changes
+  const handleApiKeyChange = useCallback((key: string) => {
+    setApiKey(key);
+    if (typeof window !== 'undefined') {
+      if (key) {
+        localStorage.setItem(STORAGE_KEY_API, key);
+      } else {
+        localStorage.removeItem(STORAGE_KEY_API);
+      }
+    }
+  }, []);
 
   // Callback when code is extracted from the stream
   const handleCodeGenerated = useCallback((code: string) => {
     setCurrentCode(code);
-    // Code running is handled by effect below
   }, []);
 
-  // Create the custom fetch adapter using useMemo to prevent recreation on every render
-  // unless dependencies change.
+  // Create the custom fetch adapter - ALWAYS return a function to prevent useChat issues
   const customFetch = useMemo(() => {
-    if (!apiKey) return undefined;
+    if (!apiKey) {
+      // Return a no-op fetch that throws a clear error
+      return async () => {
+        throw new Error('API key not configured');
+      };
+    }
     return createGeminiFetch(apiKey, selectedModel, handleCodeGenerated);
   }, [apiKey, selectedModel, handleCodeGenerated]);
 
@@ -52,17 +78,24 @@ function App() {
   }, [currentCode, status, runScript]);
 
   const handleGenerate = useCallback((prompt: string) => {
-    if (!apiKey) return;
-    append({ role: 'user', content: prompt });
+    if (!apiKey) {
+      console.warn('Cannot generate: API key not set');
+      return;
+    }
+    if (typeof append === 'function') {
+      append({ role: 'user', content: prompt });
+    } else {
+      console.error('append is not available');
+    }
   }, [append, apiKey]);
 
   const handleRefine = useCallback((feedback: string) => {
-    if (!apiKey) return;
+    if (!apiKey || typeof append !== 'function') return;
     append({ role: 'user', content: `Please update the code: ${feedback}` });
   }, [append, apiKey]);
 
   const handleRetryError = useCallback(() => {
-    if (cadError) {
+    if (cadError && typeof append === 'function') {
       append({
         role: 'user',
         content: `The previous code failed with this error:
@@ -74,11 +107,14 @@ Please fix it. Return ONLY valid Python.`
   }, [cadError, append]);
 
   const clearHistory = useCallback(() => {
-    setMessages([]);
+    if (typeof setMessages === 'function') {
+      setMessages([]);
+    }
     setCurrentCode(null);
   }, [setMessages]);
 
   const isEngineReady = status === 'Ready' || status === 'Idle';
+  const isInitializing = status === 'Initializing...';
   const currentError = (aiError?.message) || cadError;
 
   return (
@@ -101,7 +137,9 @@ Please fix it. Return ONLY valid Python.`
             <div className={`w-1.5 h-1.5 rounded-full ${
               currentError 
                 ? "bg-destructive animate-pulse" 
-                : "bg-green-500"
+                : isInitializing
+                  ? "bg-yellow-500 animate-pulse"
+                  : "bg-green-500"
             }`} />
             <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
               {currentError ? "ERROR" : status}
@@ -120,7 +158,15 @@ Please fix it. Return ONLY valid Python.`
           )}
         </div>
 
-        <aside className="w-[350px] border-l bg-card flex flex-col gap-4 p-4 shadow-xl z-40">
+        <aside className="w-[350px] border-l bg-card flex flex-col gap-4 p-4 shadow-xl z-40 relative">
+          {/* Loading Overlay */}
+          {isInitializing && (
+            <div className="absolute inset-0 bg-card/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center gap-3">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <span className="text-sm text-muted-foreground">Loading CAD Engine...</span>
+            </div>
+          )}
+          
            <ScrollArea className="flex-1 pr-3 -mr-3">
              <div className="space-y-6">
                 <ModelSelector 
@@ -137,6 +183,11 @@ Please fix it. Return ONLY valid Python.`
                     isGenerating={isLoading}
                     disabled={!isEngineReady || !apiKey}
                   />
+                  {!apiKey && (
+                    <p className="text-xs text-muted-foreground">
+                      ↓ Enter your API key below to get started
+                    </p>
+                  )}
                 </div>
 
                 <ChatHistory 
@@ -178,7 +229,10 @@ Please fix it. Return ONLY valid Python.`
            </ScrollArea>
            
            <div className="mt-auto pt-2">
-              <ApiKeyInput onApiKeyChange={setApiKey} />
+              <ApiKeyInput 
+                onApiKeyChange={handleApiKeyChange} 
+                initialValue={apiKey}
+              />
            </div>
         </aside>
       </main>

@@ -40,6 +40,7 @@
 - **Framework**: Vitest + React Testing Library.
 - **Run**: `npm test` before committing.
 - **Coverage**: Component tests should verify render and key interactions.
+- **Gap**: Integration tests for submit flows not yet implemented.
 
 ## 🗓️ Recent Changes
 
