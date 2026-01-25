@@ -43,8 +43,8 @@ async function initPyodide() {
     ]);
 
     // Install build123d (and implicit OCP dependency)
-    // Note: We might need specific version pinning eventually, but let's try latest.
-    await micropip.install(["build123d", "sqlite3"]);
+    // Note: Pinned to 0.10.0 for stability.
+    await micropip.install(["build123d==0.10.0", "sqlite3"]);
 
     console.log("CAD Kernel Ready");
 
