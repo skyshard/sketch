@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useMemo } from 'react'
 import { Viewport } from './components/Viewport';
 import { PromptInput } from './components/PromptInput';
 import { ApiKeyInput } from './components/ApiKeyInput';
@@ -6,33 +6,42 @@ import { ModelSelector } from './components/ModelSelector';
 import { ChatHistory } from './components/ChatHistory';
 import { RefineInput } from './components/RefineInput';
 import { useCadEngine } from './hooks/useCadEngine';
-import { useVibeChatSDK } from './hooks/useVibeChatSDK';
+import { useChat } from '@ai-sdk/react';
+import { createGeminiFetch } from './lib/gemini-adapter';
 
 function App() {
   const { status, error: cadError, mesh, runScript } = useCadEngine();
   const [apiKey, setApiKey] = useState('');
   const [selectedModel, setSelectedModel] = useState('gemini-2.5-flash');
+  const [currentCode, setCurrentCode] = useState<string | null>(null);
 
   // Callback when code is extracted from the stream
-  const handleCodeGenerated = useCallback(() => {
-    // Only run if engine is ready
-    // We'll let the effect below handle the actual running to keep it sync'd with state
+  const handleCodeGenerated = useCallback((code: string) => {
+    setCurrentCode(code);
+    // Code running is handled by effect below
   }, []);
 
+  // Create the custom fetch adapter using useMemo to prevent recreation on every render
+  // unless dependencies change.
+  const customFetch = useMemo(() => {
+    if (!apiKey) return undefined;
+    return createGeminiFetch(apiKey, selectedModel, handleCodeGenerated);
+  }, [apiKey, selectedModel, handleCodeGenerated]);
+
+  // @ts-ignore - Ignoring strict types for useChat result to allow rapid iteration
   const { 
     messages, 
-    currentCode, 
     isLoading, 
     error: aiError,
     append, 
-    reportCadError,
-    clearHistory 
-  } = useVibeChatSDK({ 
-    apiKey, 
-    modelName: selectedModel,
-    onCodeGenerated: handleCodeGenerated,
-    autoRetry: false
-  });
+    setMessages
+  } = useChat({
+    // @ts-ignore - Custom fetch injection not strictly typed in this version
+    fetch: customFetch,
+    onError: (err) => {
+      console.error("Chat error:", err);
+    }
+  }) as any;
 
   // When AI generates code (updated in state), send it to CAD engine
   useEffect(() => {
@@ -42,21 +51,33 @@ function App() {
   }, [currentCode, status, runScript]);
 
   const handleGenerate = useCallback((prompt: string) => {
+    if (!apiKey) return;
     append({ role: 'user', content: prompt });
-  }, [append]);
+  }, [append, apiKey]);
 
   const handleRefine = useCallback((feedback: string) => {
+    if (!apiKey) return;
     append({ role: 'user', content: `Please update the code: ${feedback}` });
-  }, [append]);
+  }, [append, apiKey]);
 
   const handleRetryError = useCallback(() => {
     if (cadError) {
-      reportCadError(cadError);
+      append({
+        role: 'user',
+        content: `The previous code failed with this error:
+${cadError}
+
+Please fix it. Return ONLY valid Python.`
+      });
     }
-  }, [cadError, reportCadError]);
+  }, [cadError, append]);
+
+  const clearHistory = useCallback(() => {
+    setMessages([]);
+    setCurrentCode(null);
+  }, [setMessages]);
 
   const isEngineReady = status === 'Ready' || status === 'Idle';
-  // AI SDK error is an Error object, convert to string
   const currentError = (aiError?.message) || cadError;
 
   return (
@@ -130,7 +151,7 @@ function App() {
 
             {/* Conversation History */}
             <ChatHistory 
-              messages={messages}
+              messages={messages as any}
               isGenerating={isLoading}
             />
             

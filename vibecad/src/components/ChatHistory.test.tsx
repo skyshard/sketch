@@ -13,7 +13,7 @@ describe('ChatHistory', () => {
       { id: '1', role: 'user', content: 'Hello AI' },
       { id: '2', role: 'assistant', content: 'Hello User' }
     ];
-    // @ts-expect-error - mock data
+
     render(<ChatHistory messages={messages} isGenerating={false} />);
     
     expect(screen.getByText('Hello AI')).toBeInTheDocument();
@@ -29,7 +29,7 @@ describe('ChatHistory', () => {
     const messages = [
       { id: '1', role: 'assistant', content: 'Here is code:\nfrom build123d import *' }
     ];
-    // @ts-expect-error - mock data
+
     render(<ChatHistory messages={messages} isGenerating={false} />);
     
     expect(screen.getByText('Generated code ✓')).toBeInTheDocument();
