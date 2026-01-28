@@ -9,11 +9,15 @@ interface ApiKeyInputProps {
 export function ApiKeyInput({ onApiKeyChange, initialValue = '' }: ApiKeyInputProps) {
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+      <label
+        htmlFor="gemini-api-key"
+        className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer"
+      >
         <Key className="h-3 w-3" />
         <span className="uppercase tracking-widest font-semibold">Gemini API Key</span>
-      </div>
+      </label>
       <Input
+        id="gemini-api-key"
         type="password"
         placeholder="AIza..."
         defaultValue={initialValue}
