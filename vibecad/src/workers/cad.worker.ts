@@ -8,6 +8,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { loadPyodide, type PyodideInterface } from "pyodide";
+import { enableNetworkSandbox } from "./security";
 
 // Define the shape of messages we send TO the worker
 export type WorkerMessage =
@@ -45,6 +46,9 @@ async function initPyodide() {
     // Install build123d (and implicit OCP dependency)
     // Note: We might need specific version pinning eventually, but let's try latest.
     await micropip.install(["build123d", "sqlite3"]);
+
+    // Enable network sandbox after initialization to allow package loading
+    enableNetworkSandbox();
 
     console.log("CAD Kernel Ready");
 
