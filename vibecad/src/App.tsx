@@ -5,6 +5,7 @@ import { ApiKeyInput } from './components/ApiKeyInput';
 import { ModelSelector } from './components/ModelSelector';
 import { ChatHistory } from './components/ChatHistory';
 import { RefineInput } from './components/RefineInput';
+import { ClearHistoryButton } from './components/ClearHistoryButton';
 import { Separator } from "@/components/ui/separator"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { useCadEngine } from './hooks/useCadEngine';
@@ -125,14 +126,10 @@ Please fix it. Return ONLY valid Python.`
            <span className="font-bold tracking-tight">VIBECAD</span>
         </div>
         <div className="flex items-center gap-4">
-          {messages.length > 0 && (
-            <button
-              onClick={clearHistory}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Clear
-            </button>
-          )}
+          <ClearHistoryButton
+            onClear={clearHistory}
+            hasHistory={messages.length > 0}
+          />
           <div className="flex items-center gap-2 px-3 py-1 bg-secondary rounded-full">
             <div className={`w-1.5 h-1.5 rounded-full ${
               currentError 
