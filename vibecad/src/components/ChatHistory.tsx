@@ -1,3 +1,4 @@
+import { memo } from "react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -15,7 +16,7 @@ interface ChatHistoryProps {
   isGenerating: boolean;
 }
 
-export function ChatHistory({ messages, isGenerating }: ChatHistoryProps) {
+export const ChatHistory = memo(function ChatHistory({ messages, isGenerating }: ChatHistoryProps) {
   if (messages.length === 0 && !isGenerating) {
     return null;
   }
@@ -78,4 +79,4 @@ export function ChatHistory({ messages, isGenerating }: ChatHistoryProps) {
       </ScrollArea>
     </div>
   );
-}
+});
