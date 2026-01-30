@@ -29,8 +29,10 @@ export function PromptInput({ onSubmit, isGenerating, disabled }: PromptInputPro
 
   return (
     <form onSubmit={handleSubmit} className="relative">
+      <label htmlFor="prompt-input" className="sr-only">Model description</label>
       <div className="relative overflow-hidden rounded-lg border bg-background focus-within:ring-1 focus-within:ring-ring">
         <Textarea
+          id="prompt-input"
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           onKeyDown={handleKeyDown}
