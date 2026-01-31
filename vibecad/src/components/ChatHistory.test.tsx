@@ -34,4 +34,8 @@ describe('ChatHistory', () => {
     
     expect(screen.getByText('Generated code logic...')).toBeInTheDocument();
   });
+
+  it('is memoized', () => {
+    expect(ChatHistory.$$typeof).toEqual(Symbol.for('react.memo'));
+  });
 });
