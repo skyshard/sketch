@@ -46,6 +46,7 @@ function App() {
   }, []);
 
   // Create the custom fetch adapter - ALWAYS return a function to prevent useChat issues
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const customFetch = useMemo(() => {
     if (!apiKey) {
       // Return a no-op fetch that throws a clear error
@@ -68,6 +69,7 @@ function App() {
     onError: (err) => {
       console.error("Chat error:", err);
     }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   }) as any;
 
   // When AI generates code (updated in state), send it to CAD engine
@@ -191,6 +193,7 @@ Please fix it. Return ONLY valid Python.`
                 </div>
 
                 <ChatHistory 
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   messages={messages as any}
                   isGenerating={isLoading}
                 />
