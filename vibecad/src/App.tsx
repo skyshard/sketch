@@ -27,6 +27,15 @@ function App() {
   
   const [selectedModel, setSelectedModel] = useState('gemini-2.5-flash');
   const [currentCode, setCurrentCode] = useState<string | null>(null);
+  const [isConfirmingClear, setIsConfirmingClear] = useState(false);
+
+  // Reset confirmation state after 3 seconds
+  useEffect(() => {
+    if (isConfirmingClear) {
+      const timeout = setTimeout(() => setIsConfirmingClear(false), 3000);
+      return () => clearTimeout(timeout);
+    }
+  }, [isConfirmingClear]);
 
   // Save API key to localStorage when it changes
   const handleApiKeyChange = useCallback((key: string) => {
@@ -107,11 +116,17 @@ Please fix it. Return ONLY valid Python.`
   }, [cadError, append]);
 
   const clearHistory = useCallback(() => {
+    if (!isConfirmingClear) {
+      setIsConfirmingClear(true);
+      return;
+    }
+
     if (typeof setMessages === 'function') {
       setMessages([]);
     }
     setCurrentCode(null);
-  }, [setMessages]);
+    setIsConfirmingClear(false);
+  }, [setMessages, isConfirmingClear]);
 
   const isEngineReady = status === 'Ready' || status === 'Idle';
   const isInitializing = status === 'Initializing...';
@@ -128,9 +143,14 @@ Please fix it. Return ONLY valid Python.`
           {messages.length > 0 && (
             <button
               onClick={clearHistory}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              aria-label={isConfirmingClear ? "Confirm clear history" : "Clear history"}
+              className={`text-xs transition-all duration-200 ${
+                isConfirmingClear
+                  ? "text-destructive font-bold animate-pulse"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
             >
-              Clear
+              {isConfirmingClear ? "Confirm?" : "Clear"}
             </button>
           )}
           <div className="flex items-center gap-2 px-3 py-1 bg-secondary rounded-full">
