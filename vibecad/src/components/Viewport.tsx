@@ -2,7 +2,7 @@
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Stage } from '@react-three/drei';
 import { STLLoader } from 'three-stdlib';
-import { useMemo } from 'react';
+import { useMemo, memo } from 'react';
 
 interface ViewportProps {
   mesh: string | null;
@@ -24,7 +24,7 @@ function Model({ stlString }: { stlString: string }) {
   );
 }
 
-export function Viewport({ mesh }: ViewportProps) {
+export const Viewport = memo(function Viewport({ mesh }: ViewportProps) {
   return (
     <div className="w-full h-full bg-gray-900">
       <Canvas shadows camera={{ position: [50, 50, 50], fov: 50 }}>
@@ -37,4 +37,4 @@ export function Viewport({ mesh }: ViewportProps) {
       </Canvas>
     </div>
   );
-}
+});
