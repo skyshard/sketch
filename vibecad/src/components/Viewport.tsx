@@ -1,8 +1,8 @@
 
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Stage } from '@react-three/drei';
-import { STLLoader } from 'three-stdlib';
-import { useMemo } from 'react';
+import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
+import { useMemo, memo } from 'react';
 
 interface ViewportProps {
   mesh: string | null;
@@ -24,7 +24,10 @@ function Model({ stlString }: { stlString: string }) {
   );
 }
 
-export function Viewport({ mesh }: ViewportProps) {
+// Optimized: Viewport is memoized to prevent expensive 3D canvas re-renders
+// when parent state changes (e.g. typing in inputs, streaming chat).
+// It only re-renders when the mesh prop actually changes.
+export const Viewport = memo(function Viewport({ mesh }: ViewportProps) {
   return (
     <div className="w-full h-full bg-gray-900">
       <Canvas shadows camera={{ position: [50, 50, 50], fov: 50 }}>
@@ -37,4 +40,4 @@ export function Viewport({ mesh }: ViewportProps) {
       </Canvas>
     </div>
   );
-}
+});
