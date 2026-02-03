@@ -37,9 +37,11 @@ export function PromptInput({ onSubmit, isGenerating, disabled }: PromptInputPro
           placeholder="Describe a 3D model..."
           disabled={isGenerating || disabled}
           className="min-h-[120px] resize-none border-0 p-3 shadow-none focus-visible:ring-0"
+          aria-label="Model description"
+          aria-describedby="submit-hint"
         />
         <div className="flex items-center p-3 pt-0 justify-between">
-           <span className="text-xs text-muted-foreground mr-auto">
+           <span className="text-xs text-muted-foreground mr-auto" id="submit-hint">
              Enter to submit
            </span>
            <Button 
@@ -47,6 +49,7 @@ export function PromptInput({ onSubmit, isGenerating, disabled }: PromptInputPro
             size="sm" 
             disabled={!prompt.trim() || isGenerating || disabled}
             className="gap-2"
+            aria-label={isGenerating ? "Generating model..." : "Generate model"}
            >
              {isGenerating ? (
                <Sparkles className="h-4 w-4 animate-spin" />
