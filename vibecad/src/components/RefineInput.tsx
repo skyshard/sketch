@@ -28,6 +28,7 @@ export function RefineInput({ onRefine, disabled }: RefineInputProps) {
         placeholder="Refine logic (e.g. 'make it taller')..."
         className="h-8 text-xs bg-background/50"
         disabled={disabled}
+        aria-label="Refine model"
       />
       <Button 
         type="submit" 
@@ -35,6 +36,8 @@ export function RefineInput({ onRefine, disabled }: RefineInputProps) {
         variant="secondary"
         className="h-8 w-8 shrink-0"
         disabled={disabled || !value.trim()}
+        aria-label="Apply refinement"
+        title="Apply refinement"
       >
         <Wand2 className="h-3.5 w-3.5" />
       </Button>

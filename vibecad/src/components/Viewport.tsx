@@ -1,7 +1,7 @@
 
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Stage } from '@react-three/drei';
-import { STLLoader } from 'three-stdlib';
+import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { useMemo } from 'react';
 
 interface ViewportProps {
