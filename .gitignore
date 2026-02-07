@@ -15,6 +15,7 @@ downloads/
 eggs/
 .eggs/
 lib/
+!vibecad/src/lib/
 lib64/
 parts/
 sdist/
